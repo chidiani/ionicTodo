@@ -1,14 +1,15 @@
 import {
   IonAlert,
   IonButton,
-  IonButtons,
   IonContent,
+  IonFooter,
   IonHeader,
   IonIcon,
   IonInput,
   IonItem,
   IonList,
   IonPage,
+  IonReorderGroup,
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
@@ -22,7 +23,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ onOpenTask }: HomePageProps) {
-  const { tasks, addTask, setStatus, deleteTask, clearDone, clearAll } =
+  const { tasks, addTask, setStatus, deleteTask, reorderTasks, pinToTop, clearDone, clearAll } =
     useTodoContext();
   const [input, setInput] = useState('');
   const [alert, setAlert] = useState<
@@ -66,23 +67,6 @@ export function HomePage({ onOpenTask }: HomePageProps) {
     <IonPage>
       <IonHeader>
         <IonToolbar mode="ios">
-          <IonButtons slot="end">
-            <IonButton
-              fill="clear"
-              size="small"
-              onClick={() => setAlert({ kind: 'clearDone' })}
-            >
-              Clear Done
-            </IonButton>
-            <IonButton
-              fill="clear"
-              size="small"
-              color="danger"
-              onClick={() => setAlert({ kind: 'clearAll' })}
-            >
-              Clear All
-            </IonButton>
-          </IonButtons>
           <IonTitle className="toolbar-title-centered">TooDoo</IonTitle>
         </IonToolbar>
       </IonHeader>
@@ -102,21 +86,52 @@ export function HomePage({ onOpenTask }: HomePageProps) {
         </IonItem>
 
         <IonList lines="none">
-          {tasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              onOpen={onOpenTask}
-              onSetStatus={(id, status) => setStatus(id, status)}
-              onDelete={confirmDelete}
-            />
-          ))}
+          <IonReorderGroup
+            disabled={false}
+            onIonReorderEnd={(event) => {
+              reorderTasks(event.detail.from, event.detail.to);
+              event.detail.complete();
+            }}
+          >
+            {tasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                onOpen={onOpenTask}
+                onSetStatus={(id, status) => setStatus(id, status)}
+                onPin={pinToTop}
+                onDelete={confirmDelete}
+              />
+            ))}
+          </IonReorderGroup>
         </IonList>
 
         {tasks.length === 0 && (
           <p className="empty-hint">No tasks yet. Add one above.</p>
         )}
       </IonContent>
+
+      <IonFooter>
+        <IonToolbar>
+          <div className="clear-actions">
+            <IonButton
+              expand="block"
+              fill="outline"
+              onClick={() => setAlert({ kind: 'clearDone' })}
+            >
+              Clear Done
+            </IonButton>
+            <IonButton
+              expand="block"
+              color="danger"
+              fill="outline"
+              onClick={() => setAlert({ kind: 'clearAll' })}
+            >
+              Clear All
+            </IonButton>
+          </div>
+        </IonToolbar>
+      </IonFooter>
 
       <IonAlert
         isOpen={alert !== null}

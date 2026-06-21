@@ -1,3 +1,36 @@
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #ffffff;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+.splash-screen--fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-screen__logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.splash-screen__title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
 ion-toolbar ion-title.toolbar-title-centered {
   position: absolute;
   top: 0;
@@ -5,8 +38,18 @@ ion-toolbar ion-title.toolbar-title-centered {
   width: 100%;
   height: 100%;
   text-align: center;
-  padding-inline: 90px;
   pointer-events: none;
+}
+
+.clear-actions {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.clear-actions ion-button {
+  flex: 1;
+  margin: 0;
 }
 
 .status-badge {
@@ -34,4 +77,20 @@ ion-toolbar ion-title.toolbar-title-centered {
 ion-item-sliding ion-item {
   border: 1px solid var(--ion-color-light-shade);
   border-radius: 4px;
+}
+
+.task-pin-indicator {
+  margin-right: 6px;
+  vertical-align: middle;
+  color: var(--ion-color-primary);
+}
+
+.permission-hint {
+  color: var(--ion-color-danger);
+  font-size: 0.9rem;
+  padding: 8px 16px;
+}
+
+ion-reorder {
+  margin-right: 4px;
 }

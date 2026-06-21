@@ -1,5 +1,6 @@
 import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
+import { useCallback, useState } from 'react';
 import { Redirect, Route, RouteComponentProps, useHistory } from 'react-router-dom';
 
 import '@ionic/react/css/core.css';
@@ -17,6 +18,7 @@ import './theme/variables.css';
 import './App.css';
 
 import { TodoProvider } from './context/TodoContext';
+import { SplashScreen } from './components/SplashScreen';
 import { HomePage } from './pages/HomePage';
 import { TaskDetailPage } from './pages/TaskDetailPage';
 
@@ -39,20 +41,31 @@ function TaskDetailRoute({
   );
 }
 
-const App: React.FC = () => (
-  <IonApp>
-    <TodoProvider>
-      <IonReactRouter>
-        <IonRouterOutlet>
-          <Route exact path="/home" component={HomeRoute} />
-          <Route exact path="/task/:id" component={TaskDetailRoute} />
-          <Route exact path="/">
-            <Redirect to="/home" />
-          </Route>
-        </IonRouterOutlet>
-      </IonReactRouter>
-    </TodoProvider>
-  </IonApp>
-);
+const App: React.FC = () => {
+  const [showSplash, setShowSplash] = useState(true);
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  return (
+    <IonApp>
+      {showSplash && (
+        <SplashScreen onFinish={handleSplashFinish} durationMs={2000} />
+      )}
+      <TodoProvider>
+        <IonReactRouter>
+          <IonRouterOutlet>
+            <Route exact path="/home" component={HomeRoute} />
+            <Route exact path="/task/:id" component={TaskDetailRoute} />
+            <Route exact path="/">
+              <Redirect to="/home" />
+            </Route>
+          </IonRouterOutlet>
+        </IonReactRouter>
+      </TodoProvider>
+    </IonApp>
+  );
+};
 
 export default App;

@@ -8,6 +8,8 @@ export interface Task {
   status: TaskStatus;
   reminderFrequency: ReminderFrequency;
   reminderNote: string;
+  sortOrder: number;
+  pinned: boolean;
 }
 
 export const STATUS_ORDER: Record<TaskStatus, number> = {

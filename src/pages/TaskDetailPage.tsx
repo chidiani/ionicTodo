@@ -17,8 +17,10 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import { useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { useTodoContext } from '../context/TodoContext';
 import { ReminderFrequency, TaskStatus } from '../types';
+import { syncTaskReminder } from '../utils/notifications';
 
 interface TaskDetailPageProps {
   taskId: string;
@@ -29,6 +31,7 @@ export function TaskDetailPage({ taskId, onBack }: TaskDetailPageProps) {
   const { getTask, updateTask, setStatus, deleteTask } = useTodoContext();
   const task = getTask(taskId);
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
+  const [permissionHint, setPermissionHint] = useState('');
 
   if (!task) {
     return (
@@ -54,6 +57,19 @@ export function TaskDetailPage({ taskId, onBack }: TaskDetailPageProps) {
     onBack();
   };
 
+  const applyReminder = async (frequency: ReminderFrequency) => {
+    updateTask(taskId, { reminderFrequency: frequency });
+    const updated = { ...task, reminderFrequency: frequency };
+    const ok = await syncTaskReminder(updated);
+    if (!ok && Capacitor.isNativePlatform() && frequency) {
+      setPermissionHint(
+        'Notifications are disabled. Open Settings → Apps → TooDoo → Notifications and allow them.'
+      );
+    } else {
+      setPermissionHint('');
+    }
+  };
+
   return (
     <IonPage>
       <IonHeader>
@@ -73,9 +89,18 @@ export function TaskDetailPage({ taskId, onBack }: TaskDetailPageProps) {
             onIonInput={(e) =>
               updateTask(taskId, { reminderNote: e.detail.value ?? '' })
             }
+            onIonBlur={() => {
+              const current = getTask(taskId);
+              if (current) {
+                syncTaskReminder(current);
+              }
+            }}
             autoGrow
           />
         </IonItem>
+        {permissionHint && (
+          <p className="permission-hint">{permissionHint}</p>
+        )}
 
         <IonItem lines="none">
           <IonLabel>Reminder frequency</IonLabel>
@@ -86,7 +111,7 @@ export function TaskDetailPage({ taskId, onBack }: TaskDetailPageProps) {
             const val = e.detail.value;
             const frequency: ReminderFrequency =
               val === 'hourly' || val === 'daily' ? val : null;
-            updateTask(taskId, { reminderFrequency: frequency });
+            applyReminder(frequency);
           }}
         >
           <IonItem>
